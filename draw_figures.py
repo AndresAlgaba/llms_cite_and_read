@@ -10,18 +10,23 @@ import draw_selection
 import draw_selection_appendix
 
 
+ARTWORK_SHA256 = {
+    "fig1_concept_approved.png": "089a0b17f3f1dbf0a36c4677ff0daf0836a018ad48715d5182b7f5843e117bfb",
+    "fig2_design.pdf": "ccf7e1921740c038280f439a3a792fce903c28e9d33e63dfd5c84362ad63cbd8",
+}
+
+
 def draw(data_dir: Path, results_dir: Path, output_dir: Path) -> None:
     if output_dir.exists() and (not output_dir.is_dir() or any(output_dir.iterdir())):
         raise ValueError(f'Choose a new or empty figures directory: {output_dir}')
     output_dir.parent.mkdir(parents=True, exist_ok=True)
-    artwork = data_dir.parent / 'artwork'
     with TemporaryDirectory(dir=output_dir.parent) as temp:
         stage = Path(temp) / 'figures'
         stage.mkdir()
-        reference = Path(__file__).parent / 'reference' / 'artwork-sha256.txt'
-        for line in reference.read_text().splitlines():
-            expected, name = line.split('  ', 1)
-            source = artwork / name
+        for name, expected in ARTWORK_SHA256.items():
+            source = data_dir / name
+            if not source.is_file():
+                source = data_dir.parent / 'artwork' / name
             if hashlib.sha256(source.read_bytes()).hexdigest() != expected:
                 raise ValueError(f'Artwork checksum differs: {name}')
             shutil.copyfile(source, stage / name)
