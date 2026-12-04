@@ -1,0 +1,220 @@
+\documentclass[tikz,border=0pt]{standalone}
+\usepackage{fontspec}
+\setmainfont{Arial}
+\setsansfont{Arial}
+\usetikzlibrary{arrows.meta,calc,patterns}
+\definecolor{ink}{HTML}{353A3D}
+\definecolor{muted}{HTML}{8A8F92}
+\definecolor{paper}{HTML}{FAFBFB}
+\definecolor{pale}{HTML}{EEF0F1}
+\definecolor{rule}{HTML}{D7DADC}
+\definecolor{gpt}{HTML}{0173B2}
+\definecolor{claude}{HTML}{029E73}
+\definecolor{amber}{HTML}{DE8F05}
+\definecolor{amberpale}{HTML}{FFF5E3}
+\tikzset{
+  every node/.style={font=\sffamily\fontsize{7.5}{8.7}\selectfont,text=ink,inner sep=0pt},
+  outline/.style={draw=ink,line width=0.5pt,line cap=round,line join=round},
+  textline/.style={draw=muted,line width=0.45pt,line cap=round},
+  flow/.style={draw=ink,line width=0.6pt,-{Stealth[length=1.6mm,width=1.2mm]},line cap=round},
+  comparison/.style={draw=muted,line width=0.5pt,dash pattern=on 2pt off 2pt,line cap=round},
+  minor/.style={font=\sffamily\fontsize{6.5}{7.8}\selectfont},
+  heading/.style={font=\sffamily\bfseries\fontsize{8}{9.2}\selectfont},
+  condition/.style={font=\sffamily\bfseries\fontsize{7}{8.2}\selectfont},
+  removed/.style={draw=muted,line width=0.55pt,dash pattern=on 2pt off 1.6pt,fill=white},
+  frame/.style={draw=rule,fill=paper,line width=0.4pt,rounded corners=2pt}
+}
+\newcommand{\inputsourcecard}[3]{
+  \begin{scope}[shift={(#1,#2)}]
+    \draw[draw=#3,fill=white,line width=0.45pt,rounded corners=0.7pt] (0,0) rectangle (0.44,0.65);
+    \draw[draw=#3,line width=0.45pt] (0.07,0.51)--(0.36,0.51) (0.07,0.43)--(0.30,0.43);
+    \draw[draw=#3,fill=#3!8,line width=0.35pt] (0.07,0.08) rectangle (0.37,0.33);
+    \foreach \y in {0.25,0.17} \draw[draw=#3,line width=0.35pt] (0.11,\y)--(0.33,\y);
+  \end{scope}
+}
+\newcommand{\searchwindow}[3]{
+  \begin{scope}[shift={(#1,#2)}]
+    \draw[draw=#3,fill=white,line width=0.6pt,rounded corners=1.2pt] (0,0) rectangle (1.68,0.99);
+    \draw[draw=#3,line width=0.45pt] (0,0.78)--(1.68,0.78);
+    \foreach \x in {0.12,0.24,0.36} \fill[#3] (\x,0.88) circle (0.025);
+    \draw[draw=rule,fill=paper,line width=0.4pt,rounded corners=1pt] (0.12,0.52) rectangle (1.55,0.69);
+    \draw[draw=muted,line width=0.4pt] (1.40,0.61) circle (0.04);
+    \draw[draw=muted,line width=0.4pt] (1.43,0.58)--(1.48,0.54);
+    \foreach \y in {0.35,0.16}{
+      \draw[draw=#3,line width=0.4pt] (0.13,\y-0.04) rectangle (0.24,\y+0.04);
+      \draw[textline] (0.35,\y+0.025)--(1.49,\y+0.025) (0.35,\y-0.035)--(1.21,\y-0.035);
+    }
+  \end{scope}
+}
+\newcommand{\returnedtext}[3]{
+  \begin{scope}[shift={(#1,#2)}]
+    \draw[draw=#3,fill=white,line width=0.6pt] (0,0)--(1.02,0)--(1.02,0.90)--(0.85,1.07)--(0,1.07)--cycle;
+    \draw[draw=#3,line width=0.45pt] (0.85,1.07)--(0.85,0.90)--(1.02,0.90);
+    \foreach \y in {0.83,0.66,0.49,0.32,0.15} \draw[textline] (0.13,\y)--(0.83,\y);
+    \draw[draw=#3,fill=#3!5,line width=0.5pt,rounded corners=0.6pt] (0.46,-0.06) rectangle (1.28,0.45);
+    \foreach \y in {0.33,0.20,0.07} \draw[textline] (0.56,\y)--(1.17,\y);
+  \end{scope}
+}
+\newcommand{\bibliographyicon}[3]{
+  \begin{scope}[shift={(#1,#2)}]
+    \draw[draw=#3,fill=white,line width=0.55pt] (0,0)--(1.08,0)--(1.08,0.88)--(0.91,1.05)--(0,1.05)--cycle;
+    \draw[draw=#3,line width=0.45pt] (0.91,1.05)--(0.91,0.88)--(1.08,0.88);
+    \foreach \y in {0.82,0.66,0.50,0.34,0.18}{
+      \fill[#3] (0.11,\y-0.025) rectangle (0.16,\y+0.025);
+      \draw[textline] (0.25,\y)--(0.91,\y);
+    }
+  \end{scope}
+}
+\newcommand{\competitors}[2]{
+  \begin{scope}[shift={(#1,#2)}]
+    \foreach \dx/\dy in {0.20/0.20,0.10/0.10,0/0}{
+      \draw[draw=muted,fill=white,line width=0.45pt,rounded corners=0.6pt] (\dx,\dy) rectangle ++(0.90,0.94);
+    }
+    \draw[textline] (0.10,0.80)--(0.79,0.80) (0.10,0.69)--(0.65,0.69);
+    \draw[draw=muted,fill=pale,line width=0.4pt] (0.10,0.10) rectangle (0.80,0.54);
+    \foreach \y in {0.43,0.32,0.21} \draw[textline] (0.17,\y)--(0.73,\y);
+  \end{scope}
+}
+\newcommand{\focalheader}[2]{
+  \draw[draw=amber,fill=white,line width=0.6pt,rounded corners=0.7pt] (#1,#2) rectangle ++(2.46,0.52);
+  \node[minor] at (#1+1.23,#2+0.26) {Title \textperiodcentered{} URL \textperiodcentered{} snippet};
+}
+\newcommand{\controlcard}[3]{
+  \begin{scope}[shift={(#1,#2)}]
+    \draw[draw=muted,fill=white,line width=0.45pt,rounded corners=0.7pt] (0,0) rectangle (0.98,1.28);
+    \draw[textline] (0.12,1.12)--(0.85,1.12) (0.12,0.91)--(0.74,0.91);
+    \ifnum#3=1
+      \draw[draw=amber,pattern=north east lines,pattern color=amber,line width=0.45pt] (0.12,0.13) rectangle (0.86,0.70);
+      \draw[textline] (0.12,1.02)--(0.66,1.02);
+    \fi
+    \ifnum#3=2
+      \draw[removed] (0.12,0.13) rectangle (0.86,0.70);
+      \draw[textline] (0.12,1.02)--(0.66,1.02);
+    \fi
+    \ifnum#3=3
+      \draw[removed,line width=0.4pt] (0.12,0.98) rectangle (0.86,1.06);
+      \draw[draw=muted,fill=pale,line width=0.4pt] (0.12,0.13) rectangle (0.86,0.70);
+      \foreach \y in {0.56,0.43,0.30} \draw[textline] (0.20,\y)--(0.77,\y);
+    \fi
+  \end{scope}
+}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\path[use as bounding box] (0,0) rectangle (17.9832,13.50);
+\node[heading,anchor=west] at (0.22,13.22) {a};
+\node[heading,anchor=west] at (0.68,13.22) {Tracing sources in the briefs};
+\node[minor,anchor=east] at (17.74,13.22) {20 JRC policy tasks \textperiodcentered{} 2 systems \textperiodcentered{} 2 runs each \textperiodcentered{} 80 briefs};
+\node[condition,anchor=base] at (3.42,12.68) {Search results};
+\node[condition,anchor=base] at (7.10,12.68) {Text returned};
+\node[condition,anchor=base] at (10.99,12.68) {Final bibliography};
+\node[anchor=west,text=gpt] at (0.43,11.79) {GPT-5.5};
+\fill[gpt] (0.24,11.79) circle (0.045);
+\node[anchor=west,text=claude,align=left] at (0.43,9.99) {Claude\strut\\Opus 4.8};
+\fill[claude] (0.19,9.945) rectangle (0.28,10.035);
+\searchwindow{2.58}{11.28}{gpt}
+\returnedtext{6.46}{11.22}{gpt}
+\bibliographyicon{10.45}{11.25}{gpt}
+\searchwindow{2.58}{9.48}{claude}
+\returnedtext{6.46}{9.42}{claude}
+\bibliographyicon{10.45}{9.45}{claude}
+\foreach \y in {11.79,9.99}{
+  \draw[flow] (4.41,\y)--(6.18,\y);
+  \draw[flow] (7.96,\y)--(10.20,\y);
+  \draw[flow,line width=0.45pt] (4.44,\y+0.43) .. controls (5.50,\y+0.80) and (9.08,\y+0.80) .. (10.20,\y+0.43);
+  \node[minor,fill=white,inner sep=1.2pt] at (7.25,\y+0.65) {Cited without returned text};
+  \draw[draw=muted,line width=0.45pt] (5.21,\y)--(5.21,\y-0.36);
+  \draw[draw=muted,line width=0.6pt] (5.10,\y-0.36)--(5.32,\y-0.36);
+  \node[minor,anchor=north] at (5.35,\y-0.46) {Failed fetch};
+}
+\draw[comparison] (3.42,10.53)--(3.42,11.20);
+\draw[draw=muted,line width=0.5pt] (3.30,10.53)--(3.54,10.53) (3.30,11.20)--(3.54,11.20);
+\node[minor,anchor=west] at (3.60,10.88) {Search overlap};
+\draw[comparison] (10.99,10.55)--(10.99,11.16);
+\draw[draw=muted,line width=0.5pt] (10.87,10.55)--(11.11,10.55) (10.87,11.16)--(11.11,11.16);
+\node[minor,anchor=east] at (10.81,10.88) {Bibliography overlap};
+\draw[frame] (13.09,9.62) rectangle (17.67,12.68);
+\node[condition,align=center] at (15.38,12.29) {20 JRC professional bibliographies};
+\begin{scope}[shift={(14.73,10.82)}]
+  \draw[outline,fill=white] (-0.16,0.16) rectangle (1.08,0.99);
+  \draw[outline,fill=white] (-0.08,0.08) rectangle (1.16,0.91);
+  \draw[outline,fill=white] (0,0) rectangle (1.24,0.83);
+  \foreach \y in {0.63,0.42,0.21}{
+    \fill[muted] (0.12,\y-0.03) rectangle (0.18,\y+0.03);
+    \draw[textline] (0.29,\y)--(1.09,\y);
+  }
+\end{scope}
+\node[minor,align=center] at (15.38,10.19) {Independently authored\\Evidence selection and editorial judgment};
+\foreach \x/\y in {3.42/9.39,7.10/9.26,10.99/9.36} \draw[comparison] (\x,\y)--(\x,9.04);
+\draw[comparison] (3.42,9.04)--(12.57,9.04)--(12.57,10.89)--(12.98,10.89);
+\node[minor,fill=white,inner sep=1pt] at (7.10,9.04) {Matched with professional references at each stage};
+\node[minor,anchor=west] at (0.43,8.65) {Dashed links compare records};
+\draw[draw=rule,line width=0.4pt] (0.22,8.37)--(17.75,8.37);
+
+\node[heading,anchor=west] at (0.22,8.03) {b};
+\node[heading,anchor=west] at (0.68,8.03) {Controlled source selection};
+\node[minor,anchor=east] at (17.74,8.03) {16 tasks \textperiodcentered{} 6 LLMs};
+\node[minor,align=center] at (2.11,7.36) {Sources with\\text returned};
+\draw[flow] (2.11,7.03)--(2.11,6.83);
+\foreach \x in {0.65,1.25,2.45,3.05}{\inputsourcecard{\x}{6.03}{muted}}
+\inputsourcecard{1.85}{6.03}{amber}
+\foreach \x in {0.65,1.25,1.85,2.45,3.05}{\inputsourcecard{\x}{5.22}{muted}}
+\node[condition] at (2.07,4.94) {Same 10 candidates};
+\node[minor,align=center] at (2.07,4.31) {3 focal sources per task\\2 responses per condition};
+\draw[draw=ink,line width=0.6pt] (3.65,5.96)--(3.88,5.96);
+\draw[flow] (3.88,5.96) .. controls (4.15,5.96) and (4.10,6.78) .. (4.40,6.78);
+\draw[flow] (3.88,5.96) .. controls (4.15,5.96) and (4.10,4.93) .. (4.40,4.93);
+\node[condition,anchor=west] at (4.62,7.65) {Focal excerpt supplied};
+\node[condition,anchor=west] at (4.62,5.80) {Focal excerpt withheld};
+\foreach \y in {6.04,4.19}{
+  \draw[frame] (4.55,\y) rectangle (11.72,\y+1.43);
+  \focalheader{4.80}{\y+0.75}
+  \competitors{8.06}{\y+0.15}
+  \node[minor,align=left,anchor=west] at (9.48,\y+0.70) {9 competitors\\Excerpts kept};
+}
+\draw[draw=amber,fill=amberpale,line width=0.6pt,rounded corners=0.7pt] (4.80,6.20) rectangle (7.26,6.71);
+\node[minor,text=amber!70!black] at (6.03,6.455) {Longer excerpt};
+\draw[removed,draw=amber,rounded corners=0.7pt] (4.80,4.35) rectangle (7.26,4.86);
+\node[minor] at (15.02,5.89) {Choose 5 sources};
+\node[minor,align=center] at (13.095,5.855) {Same LLM\\Tools disabled};
+\foreach \y in {6.78,4.93}{
+  \draw[flow] (11.86,\y)--(12.49,\y);
+  \draw[outline,fill=white,rounded corners=1.8pt] (12.62,\y-0.36) rectangle (13.57,\y+0.36);
+  \node at (13.095,\y) {LLM};
+  \draw[flow] (13.72,\y)--(14.29,\y);
+}
+\bibliographyicon{14.44}{6.24}{ink}
+\bibliographyicon{14.44}{4.39}{ink}
+\draw[draw=ink,line width=0.55pt] (15.88,6.78)--(16.09,6.78)--(16.09,4.93)--(15.88,4.93);
+\node[align=center] at (17.02,5.85) {Focal\\selection\\rate};
+\node[condition] at (14.70,3.84) {Supplied − withheld};
+\node[minor] at (14.70,3.52) {Main comparison};
+\node[minor] at (7.95,3.68) {Same titles, URLs, snippets and candidate order};
+\draw[draw=rule,line width=0.4pt] (0.22,3.21)--(17.75,3.21);
+
+\node[heading,anchor=west] at (0.22,2.86) {c};
+\node[heading,anchor=west] at (0.68,2.86) {Additional conditions};
+\node[minor,anchor=east] at (17.74,2.86) {GPT-5.5 and Claude Opus 4.8};
+\controlcard{0.63}{0.76}{1}
+\node[condition,anchor=west] at (1.91,1.86) {Focal excerpt off-topic};
+\node[minor,anchor=west,align=left] at (1.91,1.30) {Same character count\\Focal metadata kept\\9 competitors unchanged};
+\draw[draw=rule,line width=0.4pt] (5.91,0.59)--(5.91,2.37);
+\foreach \x in {6.13,6.80,7.47}{
+  \begin{scope}[shift={(\x,1.17)},scale=0.60]
+    \controlcard{0}{0}{2}
+  \end{scope}
+}
+\node[minor] at (7.11,0.91) {All 10 sources};
+\node[condition,anchor=west] at (8.29,1.86) {All excerpts withheld};
+\node[minor,anchor=west,align=left] at (8.29,1.35) {Titles, URLs and snippets kept};
+\draw[draw=rule,line width=0.4pt] (11.86,0.59)--(11.86,2.37);
+\foreach \x in {12.08,12.75,13.42}{
+  \begin{scope}[shift={(\x,1.17)},scale=0.60]
+    \controlcard{0}{0}{3}
+  \end{scope}
+}
+\node[minor] at (13.06,0.91) {All 10 sources};
+\node[condition,anchor=west] at (14.24,1.86) {All URLs withheld};
+\node[minor,anchor=west,align=left] at (14.24,1.35) {Other fields kept};
+\node[minor,anchor=west] at (0.65,0.28) {Hatching: substituted text \textperiodcentered{} Empty dashed blocks: withheld fields};
+\end{tikzpicture}
+\end{document}
